@@ -40,14 +40,27 @@ python3 -m venv .venv
 ```
 
 Everything goes into the project-local `.venv/`; the system Python is not
-touched. The commands below use explicit `.venv/bin/...` paths, so activating
-the environment (`source .venv/bin/activate`) is optional.
+touched. The commands below use the `run.sh` launcher or explicit
+`.venv/bin/...` paths, so activating the environment
+(`source .venv/bin/activate`) is optional.
 
 ## Running
 
 ```bash
-.venv/bin/python -m shiftbound     # or the console script: .venv/bin/shiftbound
+./run.sh
 ```
+
+`run.sh` is a small launcher at the repository root:
+
+- It can be started from any directory. It finds its own location, following
+  symlinks.
+- It runs `.venv/bin/python -m shiftbound` from the repository root.
+- It forwards all of its arguments unchanged, e.g. `./run.sh --help`.
+- If `.venv` is missing, or doesn't have the dependencies installed, it prints
+  the setup commands above and exits with status 1.
+
+Without the launcher, run `.venv/bin/python -m shiftbound` from the repository
+root (or the console script `.venv/bin/shiftbound`).
 
 The app opens a 960×540 window with an empty environment: a single wide floor.
 Walking off either end drops you onto a kill plane, which kills the player and
@@ -56,7 +69,7 @@ respawns them.
 To run without a display, for example as an automated smoke test:
 
 ```bash
-SDL_VIDEODRIVER=dummy .venv/bin/python -m shiftbound --max-frames 600
+SDL_VIDEODRIVER=dummy ./run.sh --max-frames 600
 ```
 
 `--max-frames N` quits after N frames.
@@ -116,6 +129,7 @@ independent of the app's floor world and test bench.
 ## Project layout
 
 ```
+run.sh           Launcher: runs the game with .venv, forwarding arguments
 shiftbound/
   config.py      PlayerConfig: every movement, ability and health parameter; FIXED_DT
   geometry.py    Rect (float AABB) and swept per-axis collision
