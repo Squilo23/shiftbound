@@ -14,6 +14,8 @@ rooms, world topology, procedural generation, progression or enemies.
 - Linux with Python **3.10 or newer** (developed on Ubuntu 26.04 / WSL2 with Python 3.14.4)
 - The `venv` module (on Debian/Ubuntu: `sudo apt install python3-venv` if `python3 -m venv` fails)
 - A desktop session (X11 or Wayland) to play. Tests and headless smoke runs need no display.
+- Optional, on Windows: WSL 2 with WSLg (Windows 11, or Windows 10 with WSL from the
+  Microsoft Store) to start the game by double-clicking `Launch Shiftbound.cmd`.
 
 Dependencies are pinned in `pyproject.toml`:
 
@@ -74,6 +76,47 @@ SDL_VIDEODRIVER=dummy ./run.sh --max-frames 600
 
 `--max-frames N` quits after N frames.
 
+### From Windows (WSL + WSLg)
+
+When the repository lives inside WSL, you can start the game from Windows
+without a terminal:
+
+1. Set up `.venv` inside WSL once (see [Installation](#installation)).
+2. In File Explorer, open the project folder in WSL. It is under **Linux** in
+   the sidebar, at `\\wsl.localhost\<distribution>\<path to the repository>`.
+3. Double-click **`Launch Shiftbound.cmd`**.
+
+The launcher runs `run.sh` inside WSL through `wsl.exe`, and the game window
+opens through WSLg.
+
+- **No configuration.** The WSL distribution and project directory are worked
+  out from the launcher's own location.
+- **Desktop shortcuts work too.** Right-click the launcher → *Send to* →
+  *Desktop (create shortcut)*. On Windows 11 that's under *Show more options*.
+- **Console window.** A console window stays open while the game runs, and
+  closes by itself when the game exits normally.
+- **Errors stay visible.** If something fails, the console shows the error and
+  waits for a key press. Examples: the distribution can't be started, `run.sh`
+  is missing, `.venv` isn't set up, or the game crashes.
+- **The UNC notice is harmless.** When started from a `\\wsl.localhost` folder,
+  the console first shows Windows' "UNC paths are not supported" notice. The
+  game runs inside WSL, not from that folder.
+- **Arguments.** Started from a terminal, the launcher forwards its arguments
+  to `run.sh`, e.g. `"Launch Shiftbound.cmd" --max-frames 600`.
+
+**Machine-specific settings.** You need these only if the launcher is copied
+outside WSL (e.g. onto the Windows desktop), or to override the detected
+values. Create `Launch Shiftbound.local.cfg` next to the launcher:
+
+```ini
+WSL_DISTRO=Ubuntu
+PROJECT_DIR=/home/<you>/path/to/shiftbound
+```
+
+Each line is optional and replaces the detected value. Lines starting with `#`
+are comments, and `wsl.exe --list` shows the distribution names. Git ignores
+`*.local.cfg`, so these settings never enter the repository.
+
 ## Controls
 
 | Action                 | Keys                        |
@@ -129,20 +172,21 @@ independent of the app's floor world and test bench.
 ## Project layout
 
 ```
-run.sh           Launcher: runs the game with .venv, forwarding arguments
+run.sh                 Launcher: runs the game with .venv, forwarding arguments
+Launch Shiftbound.cmd  Windows double-click launcher: runs run.sh in WSL via wsl.exe
 shiftbound/
-  config.py      PlayerConfig: every movement, ability and health parameter; FIXED_DT
-  geometry.py    Rect (float AABB) and swept per-axis collision
-  abilities.py   Ability enum
-  controls.py    Controls: device-independent input for one step
-  world.py       World (solids, hazards, spawn, kill plane); floor_world(), bench_world()
-  player.py      Player state and movement rules
-  camera.py      Smooth-follow camera
-  simulation.py  Simulation: fixed-timestep loop, reset; owns world, player and camera
-  render.py      pygame drawing (placeholder shapes and HUD)
-  game.py        pygame window, keyboard mapping, debug keys, main loop
-  __main__.py    Command-line entry point
-tests/           pytest suite (see above)
+  config.py            PlayerConfig: every movement, ability and health parameter; FIXED_DT
+  geometry.py          Rect (float AABB) and swept per-axis collision
+  abilities.py         Ability enum
+  controls.py          Controls: device-independent input for one step
+  world.py             World (solids, hazards, spawn, kill plane); floor_world(), bench_world()
+  player.py            Player state and movement rules
+  camera.py            Smooth-follow camera
+  simulation.py        Simulation: fixed-timestep loop, reset; owns world, player and camera
+  render.py            pygame drawing (placeholder shapes and HUD)
+  game.py              pygame window, keyboard mapping, debug keys, main loop
+  __main__.py          Command-line entry point
+tests/                 pytest suite (see above)
 ```
 
 ## Design notes
