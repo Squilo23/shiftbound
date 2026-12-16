@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shiftbound"
+version = "0.1.0"
+description = "Baseline 2D platformer foundation (movement, traversal abilities, health) built with pygame-ce."
+readme = "README.md"
+requires-python = ">=3.10"
+# pygame-ce is the community edition of Pygame: same `import pygame` API,
+# with wheels for current Python versions (upstream pygame 2.6.1 stops at 3.13).
+dependencies = ["pygame-ce==2.5.8"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[project.scripts]
+shiftbound = "shiftbound.__main__:main"
+
+[tool.setuptools]
+packages = ["shiftbound"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
